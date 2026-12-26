@@ -264,7 +264,10 @@ pub struct Watchdog {
 
 impl Watchdog {
     /// Watchdog initialization.
-    pub fn new<T: Instance>(_instance: Peri<T>, config: Config) -> Self {
+    ///
+    /// This takes the peripheral for `'static` because a running watchdog can't be reconfigured: writing
+    /// WWDTCTL0 again is a watchdog violation, and safety devices ignore the software reset that would clear it.
+    pub fn new<T: Instance>(_instance: Peri<'static, T>, config: Config) -> Self {
         // Init power for watchdog
         T::regs().gprcm(0).rstctl().write(|w| {
             w.set_resetstkyclr(true);
